@@ -62,7 +62,15 @@ class StockEventRepositoryImpl(
 
     override suspend fun getStockEventDetails(id: Long): Result<StockEventDetails> = runCatching {
         val raw = api.getGameRaw(id)
-        val obj = raw.asJsonObject
+        val obj = when {
+            raw.isJsonObject -> {
+                val root = raw.asJsonObject
+                val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                val game = data?.get("game")?.takeIf { it.isJsonObject }?.asJsonObject
+                game ?: data ?: root
+            }
+            else -> throw IllegalStateException("Details response is not an object")
+        }
         GameJsonMapper.toStockEventDetails(obj)
             ?: throw IllegalStateException("Empty details response")
     }

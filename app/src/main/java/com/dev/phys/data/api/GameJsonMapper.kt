@@ -14,13 +14,17 @@ object GameJsonMapper {
             "time", "Time", "date", "Date", "starts_at", "startsAt", "StartTime", "Start", "StartDate"
         )
         val (home, away) = item.readTeams()
+        val seasonObj = item.readObject("season", "Season")
         val leagueObj = item.readObject("league", "League", "tournament", "Tournament", "competition", "Competition")
+            ?: seasonObj?.readObject("league", "League")
         val leagueName = leagueObj?.readString("name", "Name", "league_name", "LeagueName")
             ?: item.readString("league_name", "LeagueName")
             ?: "Unknown league"
         val leagueLogo = leagueObj?.readString("logo", "Logo", "image", "Image", "icon", "Icon")
         val countryObj = item.readObject("country", "Country")
             ?: leagueObj?.readObject("country", "Country")
+            ?: seasonObj?.readObject("league", "League")?.readObject("country", "Country")
+            ?: item.readObject("homeTeam", "HomeTeam")?.readObject("country", "Country")
         val countryName = countryObj?.readString("name", "Name", "country_name", "CountryName")
             ?: item.readString("country_name", "CountryName")
             ?: "Unknown country"
